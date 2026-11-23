@@ -1,1 +1,83 @@
-#Given Values
+#Input code, all units in SI
+#feel free to change varibles to something more convenient if you want to, just make sure it doesn't mess up anyone else's code
+
+#Geometry
+Q_in = input("Input inlet flowrate (mm^3/s):")
+p_in = input("Input inlet pressure (Pa):")
+c_in = input("Input inlet ion concentration (mol/mm^3):")
+D_in = input("Input inlet tube diameter (mm):")
+theta_in = input("Input inlet tube angle (rad):")
+L_in = input("Input inlet tube length (mm):")
+Q_out = input("Input outlet flowrate (mm^3/s):")
+p_out = input("Input outlet pressure (Pa):")
+c_out = input("Input outlet ion concentration (mol/mm^3):")
+D_out = input("Input outlet tube diameter (mm):")
+theta_out = input("Input outlet tube angle (rad):")
+L_out = input("Input outlet tube length (mm):")
+
+#Fluid values
+rho = input("Input fluid density (mg/mm^3)")
+mu = input("Input fluid dynamic viscosity (Pa*s):")
+gamma = input("Input surface tension (mN/mm)")
+
+#Wetting
+contact_theta = input("Input nominal contact angle (rad):")
+
+#Pumps
+pump_rise = input("Input pump pressure rise (Pa):")
+amp = input("Input pump sinusoidal amplitude (mm):") #not really sure on the unit used here
+freq = input("Input pump frequency (hz):")
+phase = input("Input pump phase (rad):")
+duration = input("Input pump operating duration (s):")
+
+#Reservoir values
+init_V = input("Input initial reservoir volume (mm^3):")
+init_conc = input("Input initial reservoir ion concentration(mol/mm^3)")
+head_V = input("Input reservoir headspace volume (mm^3):")
+boundary_p = input("Input boundary pressure (Pa):")
+
+#Loss model switch + inputs
+loss_y/n = input("Should this model be a loss model? (y/n)")
+if loss_y/n == y or loss_y/n == yes or loss_y/n == Y:
+  Loss_model = True
+  dist_fric = input("Input distributed friction (m):")#also not certain on this unit
+  K = input("Input minor-loss coefficient K")
+  elev_change = input("Input elevation changes(mm):")
+else:
+  Loss_model = False
+
+#numerical controls
+duration = input("Input simulation duration (s):")
+delta_t = input("Input time step (s):")
+num_p_nodes = input("Input desired number of pressure nodes:")
+out_interval = input("Input output sampling interval (s):")
+
+
+
+#Simulator graphing/plot (INCOMPLETE, only framework)
+
+#configuration set
+while True
+  Config = input("Set Configuration (Upstream A, Upstream B, Downstream A, Downstream B, end)(enter desired config EXACTLY as written)")
+
+  if Config == "Upstream A":
+  if Loss_model == True
+    #Config code/functions here
+
+  #add a break and remove last elif if it cannot run multiple configs in sequence
+  elif Config == "Upstream B":
+  #more config code
+
+
+  elif Config == "Downstream A":
+  #yet more code
+
+
+  elif Config == "Downstream B""
+  #guess
+
+
+  elif Config == "end":
+    break
+  else:
+    print("Invalid input, try again")
