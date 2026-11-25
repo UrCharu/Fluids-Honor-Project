@@ -3,14 +3,14 @@
 
 #Geometry
 Q_in = input("Input inlet flowrate (mm^3/s):")
-p_in = input("Input inlet pressure (Pa):")
-c_in = input("Input inlet ion concentration (mol/mm^3):")
+P_in = input("Input inlet pressure (Pa):")
+C_in = input("Input inlet ion concentration (mol/mm^3):")
 D_in = input("Input inlet tube diameter (mm):")
 theta_in = input("Input inlet tube angle (rad):")
 L_in = input("Input inlet tube length (mm):")
 Q_out = input("Input outlet flowrate (mm^3/s):")
-p_out = input("Input outlet pressure (Pa):")
-c_out = input("Input outlet ion concentration (mol/mm^3):")
+P_out = input("Input outlet pressure (Pa):")
+C_out = input("Input outlet ion concentration (mol/mm^3):")
 D_out = input("Input outlet tube diameter (mm):")
 theta_out = input("Input outlet tube angle (rad):")
 L_out = input("Input outlet tube length (mm):")
