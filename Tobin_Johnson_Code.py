@@ -1,5 +1,6 @@
 #Input code, all units in SI
 #feel free to change varibles to something more convenient if you want to, just make sure it doesn't mess up anyone else's code
+import matplotlib.pyplot as plt
 
 #Geometry
 Q_in = input("Input inlet flowrate (mm^3/s):")
