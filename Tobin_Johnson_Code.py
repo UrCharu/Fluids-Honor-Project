@@ -42,7 +42,7 @@ loss_y/n = input("Should this model be a loss model? (y/n)")
 if loss_y/n == y or loss_y/n == yes or loss_y/n == Y:
   Loss_model = True
   dist_fric = input("Input distributed friction (m):")#also not certain on this unit
-  K = input("Input minor-loss coefficient K")
+  K = input("Input minor-loss coefficient K:")
   elev_change = input("Input elevation changes(mm):")
 else:
   Loss_model = False
@@ -64,32 +64,30 @@ def plotting(Xarray, Yarray, Title="Title", Xlabel="Xlabel", Ylabel="Ylabel"):
   plt.show()
 
 
+#function call, might move around later
+PLACEHOLDER NAME(PLACEHOLDER INPUT 1, PLACEHOLDER INPUT 2, ....):
 
 
 #Simulator graphing/plot (INCOMPLETE, only framework)
 
 #configuration set
 while True
-  Config = input("Set Configuration (Upstream A, Upstream B, Downstream A, Downstream B, end)(enter desired config EXACTLY as written)")
-
-  if Config == "Upstream A":
-  if Loss_model == True
-    #Config code/functions here
-
+  Upstream_Config = input("Set Upstream Configuration: (Upstream A, Upstream B)(enter desired config EXACTLY as written)")
+  Downstream_Config = input("Set Upstream Configuration: (Downstream A, Downstream B)(enter desired config EXACTLY as written)")
+  if Upstream_Config == "Upstream A" and Downstream_Config == "Downstream A" 
+  #Do I lowkey need any of this?
+  
   #add a break and remove last elif if it cannot run multiple configs in sequence
-  elif Config == "Upstream B":
+  elif Upstream_Config == "Upstream A" and Downstream_Config == "Downstream B":
   #more config code
 
 
-  elif Config == "Downstream A":
+  elif Upstream_Config == "Upstream B" and Downstream_Config == "Downstream A":
   #yet more code
 
 
-  elif Config == "Downstream B""
+  elif Upstream_Config == "Upstream B" and Downstream_Config == "Downstream B":
   #guess
 
-
-  elif Config == "end":
-    break
   else:
     print("Invalid input, try again")
