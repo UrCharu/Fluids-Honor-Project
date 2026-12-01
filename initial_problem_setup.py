@@ -60,3 +60,22 @@ def create_mesh(nx, theta, L_down, L_up):
     mesh_points = np.concatenate((mesh_points_down, mesh_points_up[1:]))
     z_values = np.concatenate((z_values_downstream, z_values_upstream[1:]))
     return mesh_points, z_values
+
+def initials(initial_pressure, initial_velocity, mesh):
+    P1 = np.zeros(len(mesh))
+    P1[0] = initial_pressure
+
+    V1 = np.zeros(len(mesh))
+    V1[0] = initial_velocity
+    return P1, V1
+
+def downstream(P1, V1, Z1, rho):
+    points = len(P1)
+    P2 = np.copy(P1)
+
+    for i in range(len(P1)-1):
+        P2[i+1] = bernoulli(rho, P1[i], V1[i], Z1[i], V1[i+1], Z1[i+1])
+    return P2
+
+def upstream(P1, V1, Z1, rho, leak):
+    pass
