@@ -14,8 +14,6 @@ C_out = float(input("Input Cout(t): "))
 D_out = float(input("Input tube diameter out: ")) #meters
 L_out = float(input("Input tube length out: ")) #meters'''
 
-n_source = float(input("Input total species generation (+) or consumption (-) in mol: "))
-
 
 ##data to test function
 Q_in = 25
@@ -33,8 +31,14 @@ L_icp = 0.2
 
 
 #function to definte the concentration model
-def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, C_in, C_out, n_source):
+def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, C_in, C_out):
 
+
+  #status message
+  print("\nRunning concentration analysis...\n")
+
+  n_source = float(input("Input total species generation (+) or consumption (-) in mol: "))
+  print()
 
   Vol_tot = (math.pi*D_in**2/4) * L_in + (math.pi*D_out**2.4) * L_out
   Vol_path = (math.pi*D_icp**2/4) * L_icp
@@ -47,7 +51,7 @@ def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, 
     if Q_in*C_in + n_source == Q_out*C_out:
       print("Species concentration continuity at steady state confirmed. \n(Based on user inputs for flowrate and concentration at the flow cell inlet and outlet)")
     else:
-      print("Species concentration continuity at steady state not confirmed. This model is evaluated under the steady state assumption, \nand outlet concentrations are calculated based on the given input concentration, so treat results with caution. \n(Based on user inputs for flowrate and concentration at the flow cell inlet and outlet)")
+      print("WARNING: Species concentration continuity at steady state not confirmed. This model is evaluated under the steady state assumption, \nand outlet concentrations are calculated based on the given input concentration, so treat results with caution. \n(Based on user inputs for flowrate and concentration at the flow cell inlet and outlet)")
 
   #calling the checking function
   check_cin_cout(C_in, C_out)
@@ -81,7 +85,7 @@ def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, 
   print("2. This graph and analysis represent the system operating when all of the tubing is completely full\n")
 
   #notes/model explanation
-  print("This plot shows selected species concentration at the inlent and outlet of the flow cell and at the inlet of the downstream component (ICP/reservoir)")
+  print("This plot shows selected species concentration at the inlent and outlet of the flow cell and at the inlet of the downstream component (ICP/reservoir).")
 
   if C_in != y2[-1]:
     print("A gap between the concentration at the inlet and concentration at the outlet represents consumption of the selected species at the electrode.\n")
@@ -103,9 +107,11 @@ def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, 
   plt.axis([0, t_max, 0, c_max])
   plt.legend();
 
+  print("End of concentration analysis.\n")
+
 #end of concentration model function
 
 
 
-Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, C_in, C_out, n_source)
+Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, C_in, C_out)
 
