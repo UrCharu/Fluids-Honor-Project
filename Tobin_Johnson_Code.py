@@ -55,6 +55,17 @@ out_interval = input("Input output sampling interval (s):")
 
 
 
+#plotting function
+def plotting(Xarray, Yarray, Title="Title", Xlabel="Xlabel", Ylabel="Ylabel"):
+  plt.plot(Xarray, Yarray, marker = "o")
+  plt.title(Title)
+  plt.xlabel(Xlabel)
+  plt.ylabel(Ylabel)
+  plt.show()
+
+
+
+
 #Simulator graphing/plot (INCOMPLETE, only framework)
 
 #configuration set
