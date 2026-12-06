@@ -7,7 +7,7 @@ pi = np.pi
 P_atm = 103.1 #kPa
 g = 9.81 #m/s^2
 
-def input():
+def input_vals():
   Q_in = input("Input inlet flowrate (mm^3/s):")
   P_in = input("Input inlet pressure (Pa):")
   C_in = input("Input inlet ion concentration (mol/mm^3):")
