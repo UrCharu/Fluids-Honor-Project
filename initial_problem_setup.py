@@ -77,5 +77,18 @@ def downstream(P1, V1, Z1, rho):
         P2[i+1] = bernoulli(rho, P1[i], V1[i], Z1[i], V1[i+1], Z1[i+1])
     return P2
 
-def upstream(P1, V1, Z1, rho, leak):
-    pass
+
+def leakage_pressure(Q_in, Q_out, D_leak, rho):
+    return rho *( Q_in - Q_out)**2 / ( (pi/4) * D_leak**2)
+
+def upstream(P1, V1, Z1, rho, mew, D, theta, P_leak):
+    points = len(P1)
+    P2 = np.zeros(points)
+    P1[0] += P_leak
+    for i in range(len(P1) - 1):
+        dL = (Z1[i] - Z1[i+1]) / np.sin(theta*np.pi/180)
+        V1[i+1] = V1[i]
+        P2[i+1] = bernoulli(rho, P1[i], V1[i], Z1[i], V1[i+1], Z1[i+1]) + pressure_loss(dL, mew, D)
+
+    P2[0] = P1[0]
+    return P2
