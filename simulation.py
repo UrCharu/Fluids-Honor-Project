@@ -483,10 +483,10 @@ def Upstream_setup(upstream_choice):
         #P_atm_upstream = intake_values("What is the atmospheric pressure in kPa on the free surface of the tank? ")
         #should we intake the mean flow or pressure rise?
         Q_pump_in = intake_values("What is the mean flow in m^3/2 of the pump? ")
-        Q_a = intake_values("What is the sinusoidal amplitude of the pump? (in m^3/s) ")
-        Pump_freq = intake_values("What is the frequency of the pump? ")
-        Pump_phase = intake_values("What is the phase of the pump [the height at time t=0]? ")
-        Op_duration = intake_values("What is the operating duration of the pump? (in min) ")
+        #Q_a = intake_values("What is the sinusoidal amplitude of the pump? (in m^3/s) ")
+        #Pump_freq = intake_values("What is the frequency of the pump? ")
+        #Pump_phase = intake_values("What is the phase of the pump [the height at time t=0]? ")
+        #Op_duration = intake_values("What is the operating duration of the pump? (in min) ")
         Volume_tank = tank_length * tank_width * tank_height
         rho_gas = intake_values("What is the density of the gas in kg/m^3?")
         h_liq_initial = intake_values("What is the initial height of the liquid in the tank (in m) ? ")
