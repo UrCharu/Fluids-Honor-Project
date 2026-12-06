@@ -7,8 +7,6 @@ pi = np.pi
 P_atm = 103.1 #kPa
 g = 9.81 #m/s^2
 
-  
-
 
 #plotting function
 def plotting(Xarray, Yarray, Title="Title", Xlabel="Xlabel", Ylabel="Ylabel"):
@@ -642,6 +640,12 @@ def simulator():
   out_interval = input("Input output sampling interval (s):")
   
   #Config Set
-  Upstream_Config = input("Set Upstream Configuration: (Upstream A, Upstream B)(enter desired config EXACTLY as written)")
-  Downstream_Config = input("Set Upstream Configuration: (Downstream A, Downstream B)(enter desired config EXACTLY as written)")
+  
+  Upstream_Config = input("Set Upstream Configuration: (Upstream A, Upstream B)(enter desired config EXACTLY as written, default is A)")
+  Downstream_Config = input("Set Upstream Configuration: (Downstream A, Downstream B)(enter desired config EXACTLY as written, default is A)")
+  if Upstream_Config != Upstream A or Upstream_Config != Upstream B:
+    Upstream_Config = Upstream A
+  if Downstream_Config != Downstream A or Downstream_Config != Downstream B:
+    Downstream_Config = Downstream B
+  
   pass
