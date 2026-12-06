@@ -185,7 +185,7 @@ def Upstream_setup(upstream_choice):
         tank_length = intake_values("What is the length of the tank? (in m) ")
         tank_width = intake_values("What is the width of the tank? (in m) ")
         tank_height = intake_values("What is the height of the tank? (in m) ")
-        Q_in = intake_values("What is the flow rate into the electrode setup in m^3/s? ")
+        #Q_in = intake_values("What is the flow rate into the electrode setup in m^3/s? ")
         d_in = intake_values("What is the diameter of the tube into the electric thing (in m)? ")
         #P_atm_upstream = intake_values("What is the atmospheric pressure in kPa on the free surface of the tank? ")
         #should we intake the mean flow or pressure rise?
