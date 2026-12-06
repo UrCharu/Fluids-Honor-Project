@@ -633,6 +633,7 @@ def Downstream_setup(downstream_choice):
 
         return Arrival_time_minutes    
     if downstream_choice == 'B' or downstream_choice == 'b':
+      break
 
 #end of Upstream/Downstream
 
