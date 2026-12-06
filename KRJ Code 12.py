@@ -43,6 +43,24 @@ Upstream_choice = 'b' #input("Input Upstream selection here: ")
 P_atm_up = 0
 
 def Upstream_setup(upstream_choice):
+    def Bernoulli(P1, v1, z1, v2, z2, P_loss, Length_tube, mu, diameter, K_loss): #where goal is to find P2 bernoulli: P1 + 1/2 rho v^2 + rho g z
+        P2 = P1 - ((rho/2) * (v2**2)) - (rho * g * z2) - K_loss*(1/(2*g))*(v2**2)
+        return P2
+
+    value = 0
+
+    def intake_values(value_writing): #only for the numerical values
+        value = input(value_writing)
+    
+        while True:
+            try:
+                value = float(value)
+                break
+            except ValueError:
+                input_words = 'Your input was not recognized, please try again;', value_writing
+                value = input(input_words)
+        return value
+    
     if upstream_choice == 'A' or upstream_choice == 'a':        
         tank_length = 1 #intake_values("What is the length of the tank in m? ")
         tank_width = 1 #intake_values("What is the width of the tank? (in m) ")
