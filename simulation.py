@@ -57,7 +57,10 @@ def input_vals():
   delta_t = input("Input time step (s):")
   num_p_nodes = input("Input desired number of pressure nodes:")
   out_interval = input("Input output sampling interval (s):")
-
+  
+  #Config Set
+  Upstream_Config = input("Set Upstream Configuration: (Upstream A, Upstream B)(enter desired config EXACTLY as written)")
+  Downstream_Config = input("Set Upstream Configuration: (Downstream A, Downstream B)(enter desired config EXACTLY as written)")
 
 
 #plotting function
