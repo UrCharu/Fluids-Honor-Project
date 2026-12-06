@@ -614,7 +614,7 @@ def simulator():
 
   #Pumps
   pump_rise = input("Input pump pressure rise (Pa):")
-  amp = input("Input pump sinusoidal amplitude (mm):") #not really sure on the unit used here
+  amp = input("Input pump sinusoidal amplitude (mm^3/s):")
   freq = input("Input pump frequency (hz):")
   phase = input("Input pump phase (rad):")
   duration = input("Input pump operating duration (s):")
