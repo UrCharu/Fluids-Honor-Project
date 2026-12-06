@@ -635,3 +635,7 @@ def Downstream_setup(downstream_choice):
     if downstream_choice == 'B' or downstream_choice == 'b':
 
 #end of Upstream/Downstream
+
+
+def simulator():
+  pass
