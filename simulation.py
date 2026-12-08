@@ -106,7 +106,7 @@ def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, 
   #status message
   print("\nRunning concentration analysis...\n")
 
-  n_source = float(input("Input total species generation (+) or consumption (-) in mol: "))
+  n_dot_source = float(input("Input timed rate of species generation (+) or consumption (-) in mol/s: "))
   print()
 
   Vol_tot = (math.pi*D_in**2 / 4) * L_in + (math.pi*D_out**2 / 4) * L_out #mm^3
@@ -117,7 +117,7 @@ def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, 
 
   def check_cin_cout(C_in, C_out):
     #confirming continuity
-    if Q_in*C_in + n_source == Q_out*C_out:
+    if Q_in*C_in + n_dot_source == Q_out*C_out:
       print("Species concentration continuity at steady state confirmed. \n(Based on user inputs for flowrate and concentration at the flow cell inlet and outlet)")
     else:
       print("WARNING: Species concentration continuity at steady state not confirmed. This model is evaluated under the steady state assumption, \nand outlet concentrations are calculated based on the given input concentration, so treat results with caution. \n(Based on user inputs for flowrate and concentration at the flow cell inlet and outlet)")
@@ -127,13 +127,13 @@ def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, 
 
 
   def C_out_eqn(t): #solves for an array, returns array
-    return [0 if x <= t_fill else (Q_in*C_in + n_source)/Q_out for x in t]
+    return [0 if x <= t_fill else (Q_in*C_in + n_dot_source)/Q_out for x in t]
 
   def C_out_eqn_single(t_single): #used in icp concentration equation when input is a single value, returns a single value
     if t_single <= t_fill:
       return 0
     else:
-      return (Q_in*C_in + n_source)/Q_out
+      return (Q_in*C_in + n_dot_source)/Q_out
 
   def C_icp_eqn(t): #solves for an array, returns array
     return [0 if x <= t_fill + tau else C_out_eqn_single(x) for x in t]
@@ -150,8 +150,8 @@ def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, 
   #beginning to output from function
 
   #listing assumptions
-  print("\nAssumptions:\n1. This model assumes steady state")
-  print("2. This graph and analysis represent the system operating when all of the tubing is completely full\n")
+  print("\nAssumptions and Notes:\nThis model is evaluated as steady state with constant flowrate as a simplified analysis for more complex flows.")
+  print("This model is meant to simulate a simple case of species delivery that may not fully capture species behavior with a varying flowrate.")
 
   #notes/model explanation
   print("This plot shows selected species concentration at the inlent and outlet of the flow cell and at the inlet of the downstream component (ICP/reservoir).")
@@ -161,6 +161,8 @@ def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, 
   else:
     print()
 
+  #important values to display
+  print(f"Predicted residence time, tau = {tau:.2E} seconds")
 
   plt.plot(t, y1, label="C_in")
   plt.plot(t, y2, label="C_out")
