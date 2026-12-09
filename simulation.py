@@ -101,7 +101,7 @@ def upstream(P1, V1, Z1, rho, mew, D, theta, P_leak):
     P2[0] = P1[0]
     return P2
 
-#function to definte the concentration model
+#function to define the concentration model
 def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, C_in, C_out):
 
 
@@ -147,7 +147,7 @@ def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, 
   y2 = C_out_eqn(t)
   y3 = C_icp_eqn(t)
 
-  c_max = 1.05 * max(itertools.chain(y1, y2, y3))
+  c_max = 1.05 * max(itertools.chain(y1, y2, y3)) #max concentration for graphing, 105% of overall max value
 
   #beginning to output from function
 
@@ -156,7 +156,7 @@ def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, 
   print("This model is meant to simulate a simple case of species delivery that may not fully capture species behavior with a varying flowrate.")
 
   #notes/model explanation
-  print("This plot shows selected species concentration at the inlent and outlet of the flow cell and at the inlet of the downstream component (ICP/reservoir).")
+  print("This plot shows selected species concentration at the inlet and outlet of the flow cell and at the inlet of the downstream component (ICP/reservoir).")
 
   if C_in != y2[-1]:
     print("A gap between the concentration at the inlet and concentration at the outlet represents generation or consumption of the selected species at the electrode.\n")
