@@ -645,8 +645,8 @@ def simulator():
   
   #Config Set
   
-  Upstream_Config = input("Set Upstream Configuration: (Upstream A, Upstream B)(enter desired config EXACTLY as written, default is A)")
-  Downstream_Config = input("Set Upstream Configuration: (Downstream A, Downstream B)(enter desired config EXACTLY as written, default is A)")
+  Upstream_Config = input("Set Upstream Configuration: (A or B)(default is A)")
+  Downstream_Config = input("Set Upstream Configuration: (A or B)(default is A)")
   if Upstream_Config != Upstream A or Upstream_Config != Upstream B:
     Upstream_Config = Upstream A
   if Downstream_Config != Downstream A or Downstream_Config != Downstream B:
