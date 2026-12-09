@@ -651,5 +651,6 @@ def simulator():
     Upstream_Config = Upstream A
   if Downstream_Config != Downstream A or Downstream_Config != Downstream B:
     Downstream_Config = Downstream B
-  
+  Upstream_setup(Upstream_Config)
+  Downstream_setup(Downstream_Config)
   pass
