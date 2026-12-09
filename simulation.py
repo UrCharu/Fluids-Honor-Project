@@ -14,6 +14,8 @@ def plotting(Xarray, Yarray, Title="Title", Xlabel="Xlabel", Ylabel="Ylabel"):
   plt.title(Title)
   plt.xlabel(Xlabel)
   plt.ylabel(Ylabel)
+  plt.legend()
+  plt.grid(True)
   plt.show()
 
 
