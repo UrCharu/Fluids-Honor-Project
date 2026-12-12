@@ -101,6 +101,34 @@ def upstream(P1, V1, Z1, rho, mew, D, theta, P_leak):
     P2[0] = P1[0]
     return P2
 
+def pump_sinusoidal(t, f_bar, f_a, w, phi):
+    return f_bar + f_a * np.sin(w*t + phi)
+
+def leakage_pressure_time(t, Q_in, Q_out, D_leak, Q_a, f, phi, rho):
+    Q_leak = pump_sinusoidal(t, Q_in, Q_a, f, phi) - Q_out
+    A_leak = (pi/4)*(D_leak**2)
+    return rho * Q_leak**2 / (A_leak**2)
+
+def downstream_time(t, x, P0, P_a, D, h, L, rho, mew, f, phi):
+    P = pump_sinusoidal(t, P0, P_a, f, phi) - pressure_loss(x, mew, D) + rho*g*(h/L)*x
+    return P
+
+def upstream_time(t, x, P, Q, D, h, L, rho, mew, f, phi):
+    """
+    Inputs for this function are different from the inputs for downstream_time.
+
+    P is a two dimensional tuple with inputs P0 (initial pressure) and P_a (amplitude pressure from pump)
+    Q is a two dimensional tuple with inputs Q0 (initial flow rate in), Q_out (flow rate out,) and Q_a (amplitude flow rate from pump)
+    D is a two dimensional tuple with inputs D_pipe and D_leak, both self explanatory
+
+    All other inputs are the same as the inputs for downstream_time.
+    """
+    P = pump_sinusoidal(t, P[0], P[1], f, phi) + \
+        leakage_pressure_time(t, Q[0], Q[1], D[1], Q[2], f, phi, rho) - \
+        pressure_loss(x, mew, D[0]) - rho*g*(h/L)*x
+
+    return P
+
 #function to define the concentration model
 def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, C_in, C_out):
 
