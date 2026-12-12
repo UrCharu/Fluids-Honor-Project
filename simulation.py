@@ -318,8 +318,7 @@ def plot_window_sensitivity(p: CapillaryInputs, Do_range=(1e-3, 5e-3), gamma_ran
     return fig
 
 #Upstream/Downstream
-
-    def Upstream_A(Q_in, rho, P_atm, D_tube_in, Volume_liquid_initial, time_max):
+def Upstream_A(Q_in, rho, P_atm, D_tube_in, Volume_liquid_initial, time_max):
       L_tank = intake_values("What is the length of the tank [m] ? ")
       w_tank = intake_values("What is the width of the tank [m] ? ")
       h_tank = intake_values("What is the height of the tank [m] ? ")
@@ -442,31 +441,32 @@ def plot_window_sensitivity(p: CapillaryInputs, Do_range=(1e-3, 5e-3), gamma_ran
     
     #Upstream B
     
-    if upstream_choice == 'B' or upstream_choice == 'b':
-        tank_length = intake_values("What is the length of the tank? (in m) ")
-        tank_width = intake_values("What is the width of the tank? (in m) ")
-        tank_height = intake_values("What is the height of the tank? (in m) ")
-        #Q_in = intake_values("What is the flow rate into the electrode setup in m^3/s? ")
-        d_in = intake_values("What is the diameter of the tube into the electric thing (in m)? ")
-        #P_atm_upstream = intake_values("What is the atmospheric pressure in kPa on the free surface of the tank? ")
-        #should we intake the mean flow or pressure rise?
-        Q_pump_in = intake_values("What is the mean flow in m^3/2 of the pump? ")
-        #Q_a = intake_values("What is the sinusoidal amplitude of the pump? (in m^3/s) ")
-        #Pump_freq = intake_values("What is the frequency of the pump? ")
-        #Pump_phase = intake_values("What is the phase of the pump [the height at time t=0]? ")
-        #Op_duration = intake_values("What is the operating duration of the pump? (in min) ")
-        Volume_tank = tank_length * tank_width * tank_height
-        rho_gas = intake_values("What is the density of the gas in kg/m^3?")
-        h_liq_initial = intake_values("What is the initial height of the liquid in the tank (in m) ? ")
-        d_gas_tube = 0.1 #m
-        #Pressure_out_tank = Bernoulli
-        #intake_values("What should the pressure at the outlet of the tank be?")
-        #using Argon gas
-        T = 273 #Kelvin
-        R = 8.314 #J/mol*K
-        #PV = nRT
-        #tank + tube calculations
-        A_tank = tank_length * tank_width
+        def Upstream_B():
+      rho_gas = intake_values("What is the density of the gas [kg/m^3] ? ")
+      d_gas_tube = intake_values("What is the diameter of the tube for the gas [m] ? ")
+      L_tank = intake_values("What is the length of the tank [m] ? ")
+      w_tank = intake_values("What is the width of the tank [m] ? ")
+      h_tank = intake_values("What is the height of the tank [m] ? ")
+      L_tube_in = intake_values("What is the length of the tube between the outlet of the tank and the inlet of the flow cell [m] ? ")
+      Where_tube = input("Is the tube located at the very bottom of the tank ['Yes' or 'No' answer]? ")
+
+      T = 273 #Kelvin
+      R = 8.314 #J/mol*K
+
+      def where_is_tube(Where_tube):
+            if Where_tube == 'Yes' or Where_tube == 'yes':
+                Tube_depth = D_tube_in/2
+                return float(Tube_depth)
+            if Where_tube == 'No' or Where_tube == 'no':
+                height_of_tube = intake_values("At what height above the bottom of the tank (in m) is the bottom of the tube located? ")
+                Tube_depth = float(height_of_tube + (D_tube_in/2))
+                return Tube_depth
+            else:
+                where_tube = input("Your answer was not 'Yes' or 'No', please try again: Is the tube located at the very bottom of the tank? ")
+                where_is_tube(where_tube)
+      tube_depth = where_is_tube(where_tube)
+
+      A_tank = tank_length * tank_width
         V_tank = A_tank * tank_height
         A_tube_in = (pi/4) * (d_in**2)
 
@@ -489,7 +489,7 @@ def plot_window_sensitivity(p: CapillaryInputs, Do_range=(1e-3, 5e-3), gamma_ran
         V_out_term = P_static - P_out
 
         P_outlet_tank = P_static - V_out_term
-        #P_outlet_tank = P_in + 0.5*rho*( (V_in**2) - (V_out**2) ) 
+        #P_outlet_tank = P_in + 0.5*rho*( (V_in**2) - (V_out**2) )
 
         #gas calculations
         h_gas_initial = tank_height - h_liq_initial
@@ -497,7 +497,7 @@ def plot_window_sensitivity(p: CapillaryInputs, Do_range=(1e-3, 5e-3), gamma_ran
 
         V_out = np.sqrt(V_out_term /(0.5*rho))
         Q_out = V_out * A_tube_in
-        
+
         n = P_gas / (R*T) #mol/m^3
         V_gas = n*R*T/P_gas
 
@@ -506,13 +506,6 @@ def plot_window_sensitivity(p: CapillaryInputs, Do_range=(1e-3, 5e-3), gamma_ran
         Q_gas_out = Q_gas_in
 
         return [P_atm_upstream, Q_pump_in, tank_height, Volume_tank, P_outlet_tank, Q_gas_in]
-    
-    else:
-        Upstream_choice = input("Your upstream selection was not recognized, please input an upstream option: ")
-        Upstream_setup(Upstream_choice)
-
-
-y = Upstream_setup(Upstream_choice)
 
 
 #Downstream Configurations
