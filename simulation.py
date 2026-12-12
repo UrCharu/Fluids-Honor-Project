@@ -605,7 +605,7 @@ def simulator():
 
   #Pumps
   pump_rise = float(input("Input pump pressure rise (Pa):"))
-  amp = float(input("Input pump sinusoidal amplitude (mm^3/s):"))
+  amp = float(input("Input pump sinusoidal amplitude (Pa):"))
   freq = float(input("Input pump frequency (hz):"))
   phase = float(input("Input pump phase (rad):"))
   duration = float(input("Input pump operating duration (s):"))
@@ -644,4 +644,22 @@ def simulator():
   Downstream_setup(Downstream_Config)
 
   Concentration_Function(D_in, D_out, L_in, L_out, D_downstream, L_downstream, Q_in, Q_out, C_in, C_out)
+
+  P_downstream = np.zeros(math.floor(num_p_nodes/2))
+  x_downstream = np.zeros(math.floor(num_p_nodes/2))
+  for i in range(len(x_downstream)-1):
+    x_downstream[i] = i*L_in/(len(x_downstream)*1000)
+  P_downstream[0] = P_in
+  for i in range(len(P_downstream)-2):
+    P_downstream[i+1] = downstream_time(duration, x_downstream[i], P_in, amp, D_in/1000, L_in*np.sin(theta_in)/1000, L_in/1000, 1000*rho, 1000*rho*mu, freq, phase)
+
+  P_upstream = np.zeros(num_p_nodes - len(P_downstream))
+  x_upstream = np.zeros(num_p_nodes - len(P_downstream))
+  for i in range(len(x_upstream)-1):
+    x_upstream[i] = i*L_out/(len(x_downstream)*1000)
+  P_upstream[0] = P_downstream[-1]
+  P_
+
+  
+  
 
