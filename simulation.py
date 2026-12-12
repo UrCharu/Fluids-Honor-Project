@@ -580,45 +580,45 @@ def Downstream_setup(downstream_choice):
 
 
 def simulator():
-  Q_in = input("Input inlet flowrate (mm^3/s):")
-  P_in = input("Input inlet pressure (Pa):")
-  C_in = input("Input inlet ion concentration (mol/mm^3):")
-  D_in = input("Input inlet tube diameter (mm):")
-  theta_in = input("Input inlet tube angle (rad):")
-  L_in = input("Input inlet tube length (mm):")
-  Q_out = input("Input outlet flowrate (mm^3/s):")
-  P_out = input("Input outlet pressure (Pa):")
-  C_out = input("Input outlet ion concentration (mol/mm^3):")
-  D_out = input("Input outlet tube diameter (mm):")
-  theta_out = input("Input outlet tube angle (rad):")
-  L_out = input("Input outlet tube length (mm):")
-  D_downstream = input("Input tube length from outlet to downstream component (mm):")
-  L_downstream = input("Input tube diameter from outlet to downstream component (mm):")
+  Q_in = float(input("Input inlet flowrate (mm^3/s):"))
+  P_in = float(input("Input inlet pressure (Pa):"))
+  C_in = float(input("Input inlet ion concentration (mol/mm^3):"))
+  D_in = float(input("Input inlet tube diameter (mm):"))
+  theta_in = float(input("Input inlet tube angle (rad):"))
+  L_in = float(input("Input inlet tube length (mm):"))
+  Q_out = float(input("Input outlet flowrate (mm^3/s):"))
+  P_out = float(input("Input outlet pressure (Pa):"))
+  C_out = float(input("Input outlet ion concentration (mol/mm^3):"))
+  D_out = float(input("Input outlet tube diameter (mm):"))
+  theta_out = float(input("Input outlet tube angle (rad):"))
+  L_out = float(input("Input outlet tube length (mm):"))
+  D_downstream = float(input("Input tube length from outlet to downstream component (mm):"))
+  L_downstream = float(input("Input tube diameter from outlet to downstream component (mm):"))
 
   #Fluid values
-  rho = input("Input fluid density (mg/mm^3)")
-  mu = input("Input fluid dynamic viscosity (Pa*s):")
-  gamma = input("Input surface tension (mN/mm)")
+  rho = float(input("Input fluid density (mg/mm^3)"))
+  mu = float(input("Input fluid dynamic viscosity (Pa*s):"))
+  gamma = float(input("Input surface tension (mN/mm)"))
 
   #Wetting
-  contact_theta = input("Input nominal contact angle (rad):")
+  contact_theta = float(input("Input nominal contact angle (rad):"))
 
   #Pumps
-  pump_rise = input("Input pump pressure rise (Pa):")
-  amp = input("Input pump sinusoidal amplitude (mm^3/s):")
-  freq = input("Input pump frequency (hz):")
-  phase = input("Input pump phase (rad):")
-  duration = input("Input pump operating duration (s):")
+  pump_rise = float(input("Input pump pressure rise (Pa):"))
+  amp = float(input("Input pump sinusoidal amplitude (mm^3/s):"))
+  freq = float(input("Input pump frequency (hz):"))
+  phase = float(input("Input pump phase (rad):"))
+  duration = float(input("Input pump operating duration (s):"))
 
   #Reservoir values
-  init_V = input("Input initial reservoir volume (mm^3):")
-  init_conc = input("Input initial reservoir ion concentration(mol/mm^3)")
-  head_V = input("Input reservoir headspace volume (mm^3):")
-  boundary_p = input("Input boundary pressure (Pa):")
+  init_V = float(input("Input initial reservoir volume (mm^3):"))
+  init_conc = float(input("Input initial reservoir ion concentration(mol/mm^3)"))
+  head_V = float(input("Input reservoir headspace volume (mm^3):"))
+  boundary_p = float(input("Input boundary pressure (Pa):"))
 
   #Loss model switch + inputs
   loss_y/n = input("Should this model be a loss model? (y/n)")
-  if loss_y/n == y or loss_y/n == yes or loss_y/n == Y:
+  if loss_y/n == 'y' or loss_y/n == 'yes' or loss_y/n == 'Y':
     Loss_model = True
     dist_fric = input("Input distributed friction (m):")#also not certain on this unit
     K = input("Input minor-loss coefficient K:")
@@ -627,22 +627,21 @@ def simulator():
     Loss_model = False
 
   #numerical controls
-  duration = input("Input simulation duration (s):")
-  delta_t = input("Input time step (s):")
-  num_p_nodes = input("Input desired number of pressure nodes:")
-  out_interval = input("Input output sampling interval (s):")
+  duration = float(input("Input simulation duration (s):"))
+  delta_t = float(input("Input time step (s):"))
+  num_p_nodes = float(input("Input desired number of pressure nodes:"))
+  out_interval = float(input("Input output sampling interval (s):"))
   
   #Config Set
   
   Upstream_Config = input("Set Upstream Configuration: (A or B)(default is A)")
   Downstream_Config = input("Set Upstream Configuration: (A or B)(default is A)")
-  if Upstream_Config != A or Upstream_Config != B or Upstream_Config != a or Upstream_Config != b:
-    Upstream_Config = A
-  if Downstream_Config != A or Downstream_Config != B or Downstream_Config != A or Downstream_Config != B:
-    Downstream_Config = A
+  if Upstream_Config != 'A' or Upstream_Config != 'B' or Upstream_Config != 'a' or Upstream_Config != 'b':
+    Upstream_Config = 'A'
+  if Downstream_Config != 'A' or Downstream_Config != 'B' or Downstream_Config != 'A' or Downstream_Config != 'B':
+    Downstream_Config = 'A'
   Upstream_setup(Upstream_Config)
   Downstream_setup(Downstream_Config)
-  pass
 
   Concentration_Function(D_in, D_out, L_in, L_out, D_downstream, L_downstream, Q_in, Q_out, C_in, C_out)
 
