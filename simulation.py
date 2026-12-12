@@ -592,6 +592,8 @@ def simulator():
   D_out = input("Input outlet tube diameter (mm):")
   theta_out = input("Input outlet tube angle (rad):")
   L_out = input("Input outlet tube length (mm):")
+  D_downstream = input("Input tube length from outlet to downstream component (mm):")
+  L_downstream = input("Input tube diameter from outlet to downstream component (mm):")
 
   #Fluid values
   rho = input("Input fluid density (mg/mm^3)")
@@ -641,3 +643,6 @@ def simulator():
   Upstream_setup(Upstream_Config)
   Downstream_setup(Downstream_Config)
   pass
+
+  Concentration_Function(D_in, D_out, L_in, L_out, D_downstream, L_downstream, Q_in, Q_out, C_in, C_out)
+
