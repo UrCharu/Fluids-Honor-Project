@@ -640,10 +640,12 @@ def simulator():
   Downstream_Config = input("Set Upstream Configuration: (A or B)(default is A)")
   if Upstream_Config != 'A' or Upstream_Config != 'B' or Upstream_Config != 'a' or Upstream_Config != 'b':
     Upstream_Config = 'A'
+    Upstream_A(Q_in, rho, mu, P_atm, D_tube_in, V_liq_initial, time_max, Pump_freq, Pump_phase, Q_amp, K_loss)
+    
   if Downstream_Config != 'A' or Downstream_Config != 'B' or Downstream_Config != 'A' or Downstream_Config != 'B':
     Downstream_Config = 'A'
-  Upstream_setup(Upstream_Config)
-  Downstream_setup(Downstream_Config)
+    Downstream_A(P_atm, Elevation_head, Q_out, D_tube_out, L_tube_out, rho, mu)
+    
 
   Concentration_Function(D_in, D_out, L_in, L_out, D_downstream, L_downstream, Q_in, Q_out, C_in, C_out)
 
