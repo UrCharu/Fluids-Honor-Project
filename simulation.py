@@ -329,7 +329,7 @@ def capillary_warnings(t, P_open, p: CapillaryInputs, *, lifted=None):
 
 # Plot 4: open. press. vs t w/ safe, leak, air, sealed zones
 def plot_operating_window(t, P_open, p: CapillaryInputs, *, lifted=None, title="", ax=None):
-    import matplotlib.pyplot as plt
+    
 
     P_air, P_leak = capillary_limits(p)
     t = np.asarray(t, dtype=float)
@@ -656,7 +656,8 @@ def simulator():
   P_downstream[0] = P_in
   for i in range(len(P_downstream)-2):
     P_downstream[i+1] = downstream_time(duration, x_downstream[i], P_in, amp, D_in/1000, L_in*np.sin(theta_in)/1000, L_in/1000, 1000*rho, 1000*rho*mu, freq, phase)
-
+  plotting(x_downstream, P_downstream, "Downstream pressure distribution", "location downstream (mm)", "Pressure (Pa)")
+    
   P_upstream = np.zeros(num_p_nodes - len(P_downstream))
   x_upstream = np.zeros(num_p_nodes - len(P_downstream))
   for i in range(len(x_upstream)-1):
@@ -667,6 +668,7 @@ def simulator():
   D_inputs_upstream = (D_out/1000, D_leak/1000)
   for i in range(len(P_upstream)-2):
     P_upstream[i+1] = upstream_time(duration, x_upstream[i], P_inputs_upstream, Q_inputs_upstream, D_inputs_upstream, L_out*np.sin(theta_out)/1000, L_out/1000, 1000*rho, 1000*rho*mu, freq, phase)
+  plotting(x_upstream, P_upstream, "Upstream pressure distrubtion", "location upstream (mm)", "Pressure (Pa)")
   
   #Capillary check (Sec. 6, 7)
   cap = CapillaryInputs(gamma=gamma, Do_mm=D_leak)
