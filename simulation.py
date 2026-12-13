@@ -363,236 +363,220 @@ def plot_operating_window(t, P_open, p: CapillaryInputs, *, lifted=None, title="
     return ax
 
 #Upstream/Downstream
-def Upstream_A(Q_in, rho, P_atm, D_tube_in, Volume_liquid_initial, time_max):
-      L_tank = intake_values("What is the length of the tank [m] ? ")
-      w_tank = intake_values("What is the width of the tank [m] ? ")
-      h_tank = intake_values("What is the height of the tank [m] ? ")
-      L_tube_in = intake_values("What is the length of the tube between the outlet of the tank and the inlet of the flow cell [m] ? ")
-      Where_tube = input("Is the tube located at the very bottom of the tank ['Yes' or 'No' answer]? ")
+def intake_values(value_writing): #only for the numerical values
+    value = input(value_writing)
 
-      def where_is_tube(Where_tube):
-            if Where_tube == 'Yes' or Where_tube == 'yes':
-                Tube_depth = D_tube_in/2
-                return float(Tube_depth)
-            if Where_tube == 'No' or Where_tube == 'no':
-                height_of_tube = intake_values("At what height above the bottom of the tank (in m) is the bottom of the tube located? ")
-                Tube_depth = float(height_of_tube + (D_tube_in/2))
-                return Tube_depth
-            else:
-                where_tube = input("Your answer was not 'Yes' or 'No', please try again: Is the tube located at the very bottom of the tank? ")
-                where_is_tube(where_tube)
-      tube_depth = where_is_tube(where_tube)
+    while True:
+        try:
+            value = float(value)
+            break
+        except ValueError:
+            input_words = 'Your input was not recognized, please try again;', value_writing
+            value = input(input_words)
 
-      def flow_rate_to_pressure_rise(velocity): #where velocity is a dictionary; solve for the pressure rise, specifically delta p from the prescribed flow rate that we intake
-            Pressure_rise = {}
-            for t,v in velocity.items():
-                P_rise = 0.5*rho*(v**2)
-                Pressure_rise[v] = P_rise
-      
-      #calculations
-        Volume_tank = tank_length * tank_width * tank_height
-        area_tube_in = (pi/4) * (D_tube_in**2)
+    return value  
 
-        def Volume_liquid_in_tank(Q_in, Volume_liquid_initial, time, Area_tank):
-            time_empty = Volume_liquid_initial / Q_in
-            Volume_liquid_current = volume_tank_initial - time*Q_in
-            Height_liquid_current = Volume_liquit_current/Area_tank
+def Upstream_A(Q_in, rho, mu, P_atm, D_tube_in, V_liq_initial, time_max, Pump_freq, Pump_phase, Q_amp, K_loss):
+  L_tank = intake_values("What is the length of the tank [m] ? ")
+  w_tank = intake_values("What is the width of the tank [m] ? ")
+  h_tank = intake_values("What is the height of the tank [m] ? ")
+  L_tube_in = intake_values("What is the length of the tube between the outlet of the tank and the inlet of the flow cell [m] ? ")
+  Where_tube = input("Is the tube located at the very bottom of the tank ['Yes' or 'No' answer]? ")
 
-            return Volume_tank_current, Height_liquid_current, time_empty
+  def where_is_tube(Where_tube):
+    if Where_tube == 'Yes' or Where_tube == 'yes':
+      Tube_depth = D_tube_in/2
+      return float(Tube_depth)
+    if Where_tube == 'No' or Where_tube == 'no':
+      height_of_tube = intake_values("At what height above the bottom of the tank (in m) is the bottom of the tube located? ")
+      Tube_depth = float(height_of_tube + (D_tube_in/2))
+      return Tube_depth
+    else:
+      where_tube = input("Your answer was not 'Yes' or 'No', please try again: Is the tube located at the very bottom of the tank? ")
+      where_is_tube(where_tube)
+  
+  tube_depth = where_is_tube(Where_tube)
 
+  def flow_rate_to_pressure_rise(velocity, rho): #where velocity is a dictionary; solve for the pressure rise, specifically delta p from the prescribed flow rate that we intake
+    Pressure_rise = {}
+    for t,v in velocity.items():
+      P_rise = 0.5*rho*(v**2)
+      Pressure_rise[t] = P_rise
+    return Pressure_rise
 
-        #constant flow rate
-        Q_pump_in_const = Q_pump_in
+  #calculations
+  Volume_tank = L_tank*w_tank*h_tank
+  Area_tank = L_tank*w_tank
+  h_liq_initial = V_liq_inital/Area_tank
+  area_tube_in = (pi/4) * (D_tube_in**2)
+  
+  def Volume_liquid_in_tank(Q_in, volume_liquid_initial, time, Area_tank):
+    time_empty = Volume_liquid_initial / Q_in
+    volume_liquid_current = volume_liquid_initial - time*Q_in
+    Height_liquid_current = Volume_liquid_current/Area_tank
+    return volume_liquid_current, Height_liquid_current, time_empty
+  t = time_max
+  Volume_resorvoir = Volume_liquid_in_tank(Q_in,V_liq_initial, t, Area_tank)
 
-        V_pump_in_const = Q_pump_in_const / area_tube_in
+  #constant flow rate
+  Q_pump_in_const = Q_in
+  V_pump_in_const = Q_pump_in_const / area_tube_in
 
-        #for n in Pressure_nodes:
-        Pressure_at_nodes = {"Pressure at free surface of tank":P_atm_upstream}
+  #for n in Pressure_nodes:
+  #Pressure_at_nodes = {"Pressure at free surface of tank":P_atm_upstream}
 
-         #hydrostatic node info:
-        v_hydro = 0
-        z_hydro = h_liq_initial - tube_depth #why is this line such a problem???
-        P_hydro = rho * g * z_hydro
+  #hydrostatic node info:
+  v_hydro = 0
+  z_hydro = h_liq_initial - tube_depth #why is this line such a problem???
+  P_hydro = rho * g * z_hydro
 
-        #use sinusoidal to calculate pressure throughout in tube and before entrance
-        #sinusoidal : Q_p = Q_bar + Q_a * sin(2*pi*f*t + phase
-        time = range(0, time_max, 1)
+  #use sinusoidal to calculate pressure throughout in tube and before entrance
+  #sinusoidal : Q_p = Q_bar + Q_a * sin(2*pi*f*t + phase
+  time = range(0, time_max, 1)
 
-        Q_pump_in_sin = {}
+  Q_pump_in_sin = []
+  V_average_t_for_sin = []
+  for t in time:
+    sin_info = (2 * pi * Pump_freq * t) + Pump_phase
+    Q_pump_in_sin_t = Q_in  + Q_a * (np.sin(sin_info))
+    Q_pump_in_sin[t] = Q_pump_in_sin_t
 
-        for t in time:
-               sin_info = (2 * pi * Pump_freq * t) + Pump_phase
-               Q_pump_in_sin_t = Q_pump_in  + Q_a * (np.sin(sin_info))
-               Q_pump_in_sin[t] = Q_pump_in_sin_t
+    for t,q in Q_pump_in_sin.items():
+      V_at_t = q/area_tube_in
+      V_average_t_for_sin[t] = V_at_t
 
-        V_average_t_for_sin = {}
+  P_rise = flow_rate_to_pressure_rise(V_average_t_for_sin, rho)
+  
+  def calc_upstream_a(tube_friction, minor_losses, z1, z2): #the calculator for all upstream a configurations -- from no losses, to some, to all -- use zeros as input for no losses, etc.
+    P_node_initial = P_hydro
+    v_node_initial = v_hydro
+    z_node_initial = z_hydro
 
-        for t,q in Q_pump_in_sin.items():
-            V_at_t = q/area_tube_in
-            V_average_t_for_sin[t] = V_at_t
+    Pressure_nodes_tube_in = {}
 
+    for t,v in V_average_t_for_sin.items():
+      v_tube_now = v
 
-        def calc_upstream_a(tube_friction, minor_losses, elevation_changes): #the calculator for all upstream a configurations -- from no losses, to some, to all -- use zeros as input for no losses, etc.
-            P_node_initial = P_hydro
-            v_node_initial = v_hydro
-            z_node_initial = z_hydro
+      dyn_visc = rho*mu
+      P_loss_tube = ((128 * mu * L_tube_in)/(pi *(D_tube_in**4))) * L_tube_in
+      P_node_tube = P_node_initial - ((rho/2) * (v_node_initial**2)) - (rho*g*(z2-z1) - K_loss*(1/(2*g))*(v2**2))
 
-            Pressure_nodes_tube_in = {}
+      Pressure_nodes_tube_in[v] = P_node_tube
 
-            for t,v in V_average_t_for_sin.items():
-                v_tube_now = v
-                z_tube_now = z_node_initial
+      P_node_initial = P_node_tube
+      v_node_initial = v_tube_now
 
-                dyn_visc = 1
-                P_loss_tube = ((128 * mu * Length_tube)/(pi *(D_tube**4))) * L_tube_in
-                P_node_tube = Bernoulli(P_node_initial, v_node_initial, z_node_initial, v_tube_now, z_tube_now, P_loss_tube, L_tube_in, dyn_visc, D_tube_in, K_loss)
+    return Pressure_nodes_tube_in
 
-                Pressure_nodes_tube_in[v] = P_node_tube
+      #print(Pressure_nodes_tube_in)
 
-                P_node_initial = P_node_tube
-                v_node_initial = v_tube_now
+#  z_change = (h_liq_initial - (d_tube_in/2)) - z_tube_in #ADD VARIABLE HERE
+  
+  def no_losses():
+    no_loss_pressures = calc_upstream(0,0,0)
+    return no_loss_pressures
 
-                print(Pressure_nodes_tube_in)
+  def tube_friction(mu):
+    tube_friction_pressures = calc_upstream(mu, 0,0)
+    return tube_friction_pressures
+  
+  def minor_losses(mu, k, z_change):
+    minor_losses_pressures = calc_upstream(mu, k, z_change)
+    return minor_losses_pressures
 
-        z_change = 1
+result = {"flow rate - constant":Q_in, "flow rate - sinusoidal":Q_pump_in_sin, "Average Velocity - constant":V_pump_in_const, "Average Velocity - sinusoidal":V_average_t_for_sin, "Pressure at nodes":Pressure_nodes_tube_in, "Volume resorvoir":Volume_resorvoir}
+return result
 
-        def What_losses():
-            Loss_answer = input("Would you like to neglect all losses? ")
+y = Upstream_A(Q_in, rho, mu, P_atm, D_tube_in, volume_liquid_initial, time_max)
 
-            if Loss_answer == 'Yes' or Loss_answer == 'yes':
-                calc_upstream(0, 0, 0)
-            if Loss_answer == 'No' or Loss_answer == 'no':
-                more_loss = input("Would you like to include friction in the length of the tube? ")
-                if more_loss== 'Yes':
-                    minor_loss = input("Would you like to include minor losses and elevation change? ")
-                    if minor_loss == 'Yes':
-                        calc_upstream(mu, k, z_change)
-                    else:
-                        What_losses()
-                    calc_upstream(mu, 0, 0)
-                else:
-                    What_losses()
-            else:
-                What_losses()
+def Upstream_B(Q_in, D_in, V_liq_initial, P_boundary, rho, mu):
+  rho_gas = intake_values("What is the density of the gas [kg/m^3] ? ")
+  L_tank = intake_values("What is the length of the tank [m] ? ")
+  w_tank = intake_values("What is the width of the tank [m] ? ")
+  h_tank = intake_values("What is the height of the tank [m] ? ")
+  L_tube_in = intake_values("What is the length of the tube between the outlet of the tank and the inlet of the flow cell [m] ? ")
+  Where_tube = input("Is the tube located at the very bottom of the tank ['Yes' or 'No' answer]? ")
+  T = 273 #Kelvin
+  R = 8.314 #J/mol*K
 
+  def where_is_tube(Where_tube):
+    if Where_tube == 'Yes' or Where_tube == 'yes':
+      Tube_depth = D_tube_in/2
+      return float(Tube_depth)
+    if Where_tube == 'No' or Where_tube == 'no':
+      height_of_tube = intake_values("At what height above the bottom of the tank (in m) is the bottom of the tube located? ")
+      Tube_depth = float(height_of_tube + (D_tube_in/2))
+      return Tube_depth
+    else:
+      where_tube = input("Your answer was not 'Yes' or 'No', please try again: Is the tube located at the very bottom of the tank? ")
+      where_is_tube(where_tube)
+  
+  tube_depth = where_is_tube(where_tube)
 
-        #should plot the dictionary values
+  A_tank = tank_length * tank_width
+  V_tank = A_tank * tank_height
+  A_tube_in = (pi/4) * (d_in**2)
 
-        result = {"Q_pump_in_constant":Q_pump_in_const, "P_atm_up":P_atm_upstream, "tank height":tank_height, "tank volume":Volume_tank, "V_pump_in_const":V_pump_in_const}
+  #pump calculations
+  Q_pump_in_const = Q_pump_in
+  V_pump_in_const = Q_pump_in_const / area_tube_in
 
-        return result
-    
-    
-    
-    #Upstream B
-    
-        def Upstream_B():
-      rho_gas = intake_values("What is the density of the gas [kg/m^3] ? ")
-      d_gas_tube = intake_values("What is the diameter of the tube for the gas [m] ? ")
-      L_tank = intake_values("What is the length of the tank [m] ? ")
-      w_tank = intake_values("What is the width of the tank [m] ? ")
-      h_tank = intake_values("What is the height of the tank [m] ? ")
-      L_tube_in = intake_values("What is the length of the tube between the outlet of the tank and the inlet of the flow cell [m] ? ")
-      Where_tube = input("Is the tube located at the very bottom of the tank ['Yes' or 'No' answer]? ")
+  #begin calculations -- find outlet pressure
+  A_in = (pi/4) * (d_in**2)
+  V_in = Q_in / A_in
 
-      T = 273 #Kelvin
-      R = 8.314 #J/mol*K
+  P_in  = rho*(V_in**2)
+  P_outlet_tank = P_boundary
 
-      def where_is_tube(Where_tube):
-            if Where_tube == 'Yes' or Where_tube == 'yes':
-                Tube_depth = D_tube_in/2
-                return float(Tube_depth)
-            if Where_tube == 'No' or Where_tube == 'no':
-                height_of_tube = intake_values("At what height above the bottom of the tank (in m) is the bottom of the tube located? ")
-                Tube_depth = float(height_of_tube + (D_tube_in/2))
-                return Tube_depth
-            else:
-                where_tube = input("Your answer was not 'Yes' or 'No', please try again: Is the tube located at the very bottom of the tank? ")
-                where_is_tube(where_tube)
-      tube_depth = where_is_tube(where_tube)
+  #P_static = rho * g * h_liq_initial + P_gas
+  P_static = P_in - 0.5*rho*(V_in**2)
+  P_gas = P_in - P_static
 
-      A_tank = tank_length * tank_width
-        V_tank = A_tank * tank_height
-        A_tube_in = (pi/4) * (d_in**2)
+  V_out_term = P_static - P_out
+  #P_outlet_tank = P_static - V_out_term
+  #P_outlet_tank = P_in + 0.5*rho*( (V_in**2) - (V_out**2) )
 
-        #pump calculations
-        Q_pump_in_const = Q_pump_in
-        V_pump_in_const = Q_pump_in_const / area_tube_in
+  #gas calculations
+  h_gas_initial = tank_height - h_liq_initial
+  V_gas_initial = V_tank - (h_gas_initial*A_tank)
 
-        #begin calculations -- find outlet pressure
-        A_in = (pi/4) * (d_in**2)
-        V_in = Q_in / A_in
+  V_out = np.sqrt(V_out_term /(0.5*rho))
+  Q_out = V_out * A_tube_in
 
-        P_in  = rho*(V_in**2)
+  n = P_gas / (R*T) #mol/m^3
+  V_gas = n*R*T/P_gas
 
-        #P_static = rho * g * h_liq_initial + P_gas
+  Velocity_gas = np.sqrt(P_gas / ( 0.5*rho))
+  Q_gas_in = (pi/4) * (d_gas_tube**2) * Velocity_gas
+  Q_gas_out = Q_gas_in
 
-        P_static = P_in - 0.5*rho*(V_in**2)
+  result = [Q_gas_in, P_boundary, P_guauge]
+  return result
 
-        P_gas = P_in - P_static
+def Downstream_A(P_atm, Elevation_head, Q_out, D_tube_out, L_tube_out, rho, mu):
+  L_tank = intake_values("What is the length of the tank [m] ? ")
+  w_tank = intake_values("What is the width of the tank [m] ? ")
+  h_tank = intake_values("What is the height of the tank [m] ? ")
+  
+  Area_tank = L_tank*w_tank
 
-        V_out_term = P_static - P_out
+  P_outlet = 0
+  h_liq_initial = 0
 
-        P_outlet_tank = P_static - V_out_term
-        #P_outlet_tank = P_in + 0.5*rho*( (V_in**2) - (V_out**2) )
+  #concentration and arrival time in the collection resorvoir as functions of downstream tubing volume and flow rate
+  A_tube_out = (pi/4) * (D_tube_out**2)
+  V_tube_out = A_tube_out * L_tube_out
+  Arrival_time = Q_out * V_tube #in seconds
+  Arrival_time_minutes = Arrival_time /60 #in minutes
 
-        #gas calculations
-        h_gas_initial = tank_height - h_liq_initial
-        V_gas_initial = V_tank - (h_gas_initial*A_tank)
+  V_tank = Area_tank*h_tank
+  V_liq_current = Q_out * time
+  
+  return V_liq_current
 
-        V_out = np.sqrt(V_out_term /(0.5*rho))
-        Q_out = V_out * A_tube_in
-
-        n = P_gas / (R*T) #mol/m^3
-        V_gas = n*R*T/P_gas
-
-        Velocity_gas = np.sqrt(P_gas / ( 0.5*rho))
-        Q_gas_in = (pi/4) * (d_gas_tube**2) * Velocity_gas
-        Q_gas_out = Q_gas_in
-
-        return [P_atm_upstream, Q_pump_in, tank_height, Volume_tank, P_outlet_tank, Q_gas_in]
-
-
-#Downstream Configurations
-def Downstream_setup(downstream_choice):
-    if downstream_choice == 'A' or downstream_choice == 'a':
-        tank_length = 1 #intake_values("What is the length of the tank in m? ")
-        tank_width = 1 #intake_values("What is the width of the tank? (in m) ")
-        tank_height = 1 #intake_values("What is the height of the tank? (in m) ")
-        D_tube_out = 1 #intake_values("What is the diameter of the tube fom the tank to the electrode opening? ")
-        L_tube_out = 1 #intake_values("What is the length of the tube from the tank to the electrode opening? ")
-        where_tube = input("Is the tube located at the very bottom of the tank ['Yes' or 'No' answer]? ")
-        downstream_atm_p = input("Is the atmospheric pressue the same downstream? ")
-        Elevation_head = intake_values("What is the elevation head? ")
-        
-        if downstream_atm_p == 'Yes' or downstream_atm_p == 'yes':
-            P_atm_downstream = P_atm_upstream
-        else:
-            P_atm_downstream = intake_values("What is the atmospheric pressure downstream? ")
-            
-        P_outlet = 0
-
-        liq_initial = 0
-        
-        Q_out = intake_values("What is the flow rate out of the system towards the tank? ")
-        #time_max = intake_values("What is the duration of the experiment? ")
-        
-        #concentration and arrival time in the collection resorvoir as functions of downstream tubing volume and flow rate
-        A_tube_out = (pi/4) * (D_tube_out**2)
-        V_tube_out = A_tube_out * L_tube_out
-        Arrival_time = Q_out * V_tube #in seconds
-        Arrival_time_minutes = Arrival_time /60 #in minutes
-
-        #concentration
-        
-
-        def Volume_liquid_in_resorvoir(height_liq_initial, volume_tank, height_tank, width_tank, length_tank, Q_out)
-          break
-
-        return Arrival_time_minutes    
-    if downstream_choice == 'B' or downstream_choice == 'b':
-      break
-
+def Downstream_B():
+  print("Please refer to concentration calculations")
+break
 #end of Upstream/Downstream
 
 
