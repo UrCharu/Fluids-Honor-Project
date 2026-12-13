@@ -594,6 +594,7 @@ def simulator():
   L_out = float(input("Input outlet tube length (mm):"))
   D_downstream = float(input("Input tube length from outlet to downstream component (mm):"))
   L_downstream = float(input("Input tube diameter from outlet to downstream component (mm):"))
+  D_leak = float(input("Input leakage area diameter (mm): "))
 
   #Fluid values
   rho = float(input("Input fluid density (mg/mm^3)"))
@@ -658,7 +659,13 @@ def simulator():
   for i in range(len(x_upstream)-1):
     x_upstream[i] = i*L_out/(len(x_downstream)*1000)
   P_upstream[0] = P_downstream[-1]
-  P_
+  P_inputs_upstream = (P_upstream[0], amp)
+  Q_inputs_upstream = (Q_in/(10**9), Q_out/(10**9), np.sqrt(amp/(1000*rho))*(pi/4)*(D_out/1000)**2)
+  D_inputs_upstream = (D_out/1000, D_leak/1000)
+  for i in range(len(P_upstream)-2):
+    P_upstream[i+1] = upstream_time(duration, x_upstream[i], P_inputs_upstream, Q_inputs_upstream, D_inputs_upstream, L_out*np.sin(theta_out)/1000, L_out/1000, 1000*rho, 1000*rho*mu, freq, phase)
+
+
 
   
   
