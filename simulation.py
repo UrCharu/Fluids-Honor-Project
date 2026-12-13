@@ -667,7 +667,31 @@ def simulator():
   D_inputs_upstream = (D_out/1000, D_leak/1000)
   for i in range(len(P_upstream)-2):
     P_upstream[i+1] = upstream_time(duration, x_upstream[i], P_inputs_upstream, Q_inputs_upstream, D_inputs_upstream, L_out*np.sin(theta_out)/1000, L_out/1000, 1000*rho, 1000*rho*mu, freq, phase)
+  
+  #Capillary check (Sec. 6, 7)
+  cap = CapillaryInputs(gamma=gamma, Do_mm=D_leak)
+  P_air, P_leak = capillary_limits(cap)
+  print(f"P_air = {P_air:.1f} Pa, P_leak = {P_leak:.1f} Pa (max allowable opening press.)")
 
+  t_cap = np.arange(0, duration + delta_t, delta_t)
+  Q_amp_in = float(input("Input supply pump flow amplitude (mm^3/s):"))
+  Q_amp_out = float(input("Input withdrawal pump flow amplitude (mm^3/s):"))
+  phase_out = float(input("Input withdrawal pump phase (rad):"))
+  P_open = opening_pressure_compliance(t_cap, pump_flow(t_cap, Q_in, Q_amp_in, freq, phase), pump_flow(t_cap, Q_out, Q_amp_out, freq, phase_out))
+  for w in capillary_warnings(t_cap, P_open, cap):
+    print("WARNING:", w)
+  plot_operating_window(t_cap, P_open, cap, title=f"Up {Upstream_Config} / Down {Downstream_Config}")
+  plt.show()
+
+  #Lifting seq. (Sec. 7)
+  Q_wd_lift = float(input("Input withdrawal flow before lift (mm^3/s):"))
+  t_seq = [float(input(f"Input time {s} (s):")) for s in ("supply stops", "withdrawal ends", "cell lifted", "cell resealed", "flow restarts")]
+  Q_sup_l, Q_wd_l, lifted = lifting_sequence(t_cap, Q_in, Q_wd_lift, *t_seq)
+  P_lift = opening_pressure_compliance(t_cap, Q_sup_l, Q_wd_l)
+  for w in capillary_warnings(t_cap, P_lift, cap, lifted=lifted):
+    print("WARNING:", w)
+  plot_operating_window(t_cap, P_lift, cap, lifted=lifted, title="Lifting sequence")
+  plt.show()
 
 
   
