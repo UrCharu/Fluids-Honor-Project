@@ -212,36 +212,45 @@ def Concentration_Function(D_in, D_out, L_in, L_out, D_icp, L_icp, Q_in, Q_out, 
 
 #end of concentration model function
 
-# Imports: dataclass for the input container, numpy for the math.
+# Imports
 from dataclasses import dataclass
 
 import numpy as np
 
 
-# Holds the inputs for the capillary analysis, with a method that warns about invalid geometry or angles.
+# Unit conv to SI
+MM_TO_M = 1e-3
+MM3_TO_M3 = 1e-9
+
+
+# Inputs: gamma (N/m), Do (mm), angles (deg); checks for bad values
 @dataclass
 class CapillaryInputs:
     gamma: float = 0.070
-    Do: float = 2.38e-3
+    Do_mm: float = 2.38
     theta_air_deg: float = 70.0
     theta_leak_deg: float = 120.0
 
     def validate(self):
-        if self.Do <= 0:
-            raise ValueError("Do must be > 0 m.")
+        if self.Do_mm <= 0:
+            raise ValueError("Do must be > 0 mm.")
         if self.gamma <= 0:
             raise ValueError("gamma must be > 0 N/m.")
         for name in ("theta_air_deg", "theta_leak_deg"):
             if not (0.0 <= getattr(self, name) <= 180.0):
                 raise ValueError(f"{name} must be within [0, 180] deg.")
 
+    @property
+    def Do(self):
+        return self.Do_mm * MM_TO_M
 
-# Computes the capillary pressure -4*gamma*cos(theta)/Do for a given contact angle.
+
+# Cap. press. = -4*gamma*cos(theta)/Do (Pa) (Sec. 7)
 def capillary_pressure(gamma, Do, theta_deg):
     return -4.0 * gamma * np.cos(np.radians(theta_deg)) / Do
 
 
-# Returns the limiting gauge pressures (P_air, P_leak); the safe opening pressure is P_air < P < P_leak.
+# Limits (P_air, P_leak) in Pa; safe if P_air < P < P_leak
 def capillary_limits(p: CapillaryInputs):
     p.validate()
     P_air = capillary_pressure(p.gamma, p.Do, p.theta_air_deg)
@@ -251,36 +260,75 @@ def capillary_limits(p: CapillaryInputs):
     return P_air, P_leak
 
 
-# Returns an (N, 3) array per time step: [state, P - P_air, P_leak - P]; state is -1 (air aspiration), 0 (safe), +1 (leakage).
-def check_opening_pressure(P_open, p: CapillaryInputs):
+# Pump flow Q_bar + Q_a*sin(2*pi*f*t + phi); in: mm^3/s, out: m^3/s (Sec. 5.3)
+def pump_flow(t, Q_bar, Q_a=0.0, f=0.0, phi=0.0):
+    t = np.asarray(t, dtype=float)
+    return (Q_bar + Q_a * np.sin(2 * np.pi * f * t + phi)) * MM3_TO_M3
+
+
+# Cell press. (Pa) from Ch*dP/dt = Q_in - Q_out, no leak (Sec. 5.1); Q in m^3/s, Ch in m^3/Pa
+def opening_pressure_compliance(t, Q_in, Q_out, P0=0.0, Ch=1e-12):
+    t = np.asarray(t, dtype=float)
+    q = np.broadcast_to(np.asarray(Q_in, dtype=float) - np.asarray(Q_out, dtype=float), t.shape)
+    dV = np.concatenate(([0.0], np.cumsum(0.5 * (q[1:] + q[:-1]) * np.diff(t))))
+    return P0 + dV / Ch
+
+
+# Lift seq.: stop, withdraw, isolate, lift, reseal, restart; in: mm^3/s, s; out: Q_in, Q_out (m^3/s), lifted mask
+def lifting_sequence(t, Q_flow, Q_withdraw, t_stop, t_withdraw_end, t_lift, t_reseal, t_restart):
+    if not (t_stop <= t_withdraw_end <= t_lift <= t_reseal <= t_restart):
+        raise ValueError("Sequence times must satisfy t_stop <= t_withdraw_end <= t_lift <= t_reseal <= t_restart.")
+    t = np.asarray(t, dtype=float)
+    running = (t < t_stop) | (t >= t_restart)
+    withdrawing = (t >= t_stop) & (t < t_withdraw_end)
+    Q_in = np.where(running, Q_flow, 0.0) * MM3_TO_M3
+    Q_out = np.where(running, Q_flow, np.where(withdrawing, Q_withdraw, 0.0)) * MM3_TO_M3
+    lifted = (t >= t_lift) & (t < t_reseal)
+    return Q_in, Q_out, lifted
+
+
+# Per step: [state, P - P_air, P_leak - P]; state -1 air, 0 safe/sealed, +1 leak
+def check_opening_pressure(P_open, p: CapillaryInputs, *, lifted=None):
     P_air, P_leak = capillary_limits(p)
     P_open = np.asarray(P_open, dtype=float)
     out = np.empty((P_open.size, 3))
     out[:, 0] = (P_open >= P_leak).astype(float) - (P_open <= P_air)
+    if lifted is not None:
+        out[:, 0] *= np.asarray(lifted, dtype=bool)
     out[:, 1] = P_open - P_air
     out[:, 2] = P_leak - P_open
     return out
 
 
-# Returns warning strings for predicted leakage and predicted air aspiration.
-def capillary_warnings(t, P_open, p: CapillaryInputs):
+# Warnings: leak, air entry, or trend toward a limit
+def capillary_warnings(t, P_open, p: CapillaryInputs, *, lifted=None):
     t = np.asarray(t, dtype=float)
     P_open = np.asarray(P_open, dtype=float)
     P_air, P_leak = capillary_limits(p)
+    mask = np.ones(t.shape, bool) if lifted is None else np.asarray(lifted, dtype=bool)
     warnings = []
-    leak = P_open >= P_leak
-    air = P_open <= P_air
+
+    leak = mask & (P_open >= P_leak)
+    air = mask & (P_open <= P_air)
     if leak.any():
         warnings.append(f"LEAKAGE predicted: P_opening >= P_leak = {P_leak:.1f} Pa first at t = {t[leak.argmax()]:.3g} s "
-                        f"(max P = {P_open.max():.1f} Pa).")
+                        f"(max P = {P_open[mask].max():.1f} Pa).")
     if air.any():
         warnings.append(f"AIR ASPIRATION predicted: P_opening <= P_air = {P_air:.1f} Pa first at t = {t[air.argmax()]:.3g} s "
-                        f"(min P = {P_open.min():.1f} Pa).")
+                        f"(min P = {P_open[mask].min():.1f} Pa).")
+
+    if not warnings and lifted is None and t.size > 2:
+        dt = t - t.mean()
+        slope = dt @ (P_open - P_open.mean()) / (dt @ dt)
+        if abs(slope) * (t[-1] - t[0]) > 0.01 * (P_leak - P_air):
+            limit, name = (P_leak, "leakage") if slope > 0 else (P_air, "air aspiration")
+            warnings.append(f"Pressure trending toward {name} at {slope:.3g} Pa/s; reaches {limit:.1f} Pa "
+                            f"about {(limit - P_open[-1]) / slope:.3g} s after the end of the run.")
     return warnings
 
 
-# Draws Plot 4: opening pressure and the leakage/air-entry thresholds versus time, with safe, leakage, and air-aspiration regions.
-def plot_operating_window(t, P_open, p: CapillaryInputs, title="", ax=None):
+# Plot 4: open. press. vs t w/ safe, leak, air, sealed zones
+def plot_operating_window(t, P_open, p: CapillaryInputs, *, lifted=None, title="", ax=None):
     import matplotlib.pyplot as plt
 
     P_air, P_leak = capillary_limits(p)
@@ -297,6 +345,9 @@ def plot_operating_window(t, P_open, p: CapillaryInputs, title="", ax=None):
     ax.axhspan(P_air, P_leak, color="tab:green", alpha=0.15, label="Safe window")
     ax.axhspan(P_leak, hi, color="tab:red", alpha=0.15, label="Leakage region")
     ax.axhspan(lo, P_air, color="tab:blue", alpha=0.15, label="Air-aspiration region")
+    if lifted is not None:
+        ax.fill_between(t, lo, hi, where=~np.asarray(lifted, dtype=bool), color="gray", alpha=0.3,
+                        step="mid", label="Sealed (limits not active)")
     ax.axhline(P_leak, color="tab:red", ls="--", lw=1.2, label=f"P_leak = {P_leak:.1f} Pa")
     ax.axhline(P_air, color="tab:blue", ls="--", lw=1.2, label=f"P_air = {P_air:.1f} Pa")
     ax.plot(t, P_open, color="k", lw=1.8, label="Opening gauge pressure")
@@ -310,40 +361,6 @@ def plot_operating_window(t, P_open, p: CapillaryInputs, title="", ax=None):
     ax.legend(fontsize=8, loc="best")
     ax.grid(alpha=0.3)
     return ax
-
-
-# Draws Plot 5 (capillary part): how the limits change with opening diameter Do (geometric) and surface tension gamma.
-def plot_window_sensitivity(p: CapillaryInputs, Do_range=(1e-3, 5e-3), gamma_range=(0.04, 0.08), n=100):
-    import matplotlib.pyplot as plt
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))
-
-    Do = np.linspace(*Do_range, n)
-    ax1.fill_between(Do * 1e3, capillary_pressure(p.gamma, Do, p.theta_air_deg),
-                     capillary_pressure(p.gamma, Do, p.theta_leak_deg),
-                     color="tab:green", alpha=0.2, label="Safe window")
-    ax1.plot(Do * 1e3, capillary_pressure(p.gamma, Do, p.theta_leak_deg), "r--", label="P_leak")
-    ax1.plot(Do * 1e3, capillary_pressure(p.gamma, Do, p.theta_air_deg), "b--", label="P_air")
-    ax1.axvline(p.Do * 1e3, color="gray", ls=":", label=f"Baseline Do = {p.Do*1e3:.2f} mm")
-    ax1.set_xlabel("Opening diameter, Do (mm)")
-    ax1.set_ylabel("Limiting gauge pressure (Pa)")
-    ax1.legend(fontsize=8)
-    ax1.grid(alpha=0.3)
-
-    g = np.linspace(*gamma_range, n)
-    ax2.fill_between(g, capillary_pressure(g, p.Do, p.theta_air_deg),
-                     capillary_pressure(g, p.Do, p.theta_leak_deg),
-                     color="tab:green", alpha=0.2, label="Safe window")
-    ax2.plot(g, capillary_pressure(g, p.Do, p.theta_leak_deg), "r--", label="P_leak")
-    ax2.plot(g, capillary_pressure(g, p.Do, p.theta_air_deg), "b--", label="P_air")
-    ax2.axvline(p.gamma, color="gray", ls=":", label=f"Baseline gamma = {p.gamma:g} N/m")
-    ax2.set_xlabel("Surface tension, gamma (N/m)")
-    ax2.set_ylabel("Limiting gauge pressure (Pa)")
-    ax2.legend(fontsize=8)
-    ax2.grid(alpha=0.3)
-
-    fig.tight_layout()
-    return fig
 
 #Upstream/Downstream
 def Upstream_A(Q_in, rho, P_atm, D_tube_in, Volume_liquid_initial, time_max):
