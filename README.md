@@ -47,7 +47,7 @@ The simulator asks for each input in the terminal, with units in every prompt. C
 
 ## Reproducing each plot
 
-Run with the baseline inputs. Plot windows open in this order; close each to continue.
+Run with the baseline inputs. Plot windows open in this order; close each to continue. Each of the plots tested are in the file. They are named: "Concentration of ions.png", "Downstream pressure distributions.png", "Lifting sequence Capillary Pressure (Pa) vs time (s).png", "Pressure Capillary #1.png", and "Upstream pressure distributions.png". 
 
 1. **Downstream and upstream pressure distributions:** shown after the hydraulic inputs and configuration are entered.
 2. **Species concentration (step test):** shown after entering the electrode source rate (0 for baseline). The step is 0 to the inlet concentration at t = 0; the residence time tau is printed.
