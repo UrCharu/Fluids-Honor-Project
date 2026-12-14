@@ -19,25 +19,25 @@ The simulator asks for each input in the terminal, with units in every prompt. C
 
 | Input | Value | Units | Source |
 |---|---|---|---|
-| Inlet flow rate |  | mm^3/s |  |
-| Inlet pressure |  | Pa |  |
-| Inlet ion concentration |  | mol/mm^3 |  |
-| Inlet tube diameter |  | mm |  |
-| Tube incline angle |  | rad |  |
-| Tube length |  | mm |  |
-| Outlet flow rate |  | mm^3/s |  |
-| Outlet pressure |  | Pa |  |
-| Outlet ion concentration |  | mol/mm^3 |  |
+| Inlet flow rate | 1 | mm^3/s | Assumed geometry/flow input |
+| Inlet pressure | 0 | Pa | Assumed geometry/flow input |
+| Inlet ion concentration | 1 | mol/mm^3 | Assumed geometry/flow input |
+| Inlet tube diameter | 10 | mm | Assumed geometry/flow input |
+| Tube incline angle | .5236 | rad | Assumed geometry/flow input |
+| Tube length | 115.5 | mm | Assumed geometry/flow input |
+| Outlet flow rate | .5 | mm^3/s | Assumed geometry/flow input |
+| Outlet pressure | 0 | Pa | Assumed geometry/flow input |
+| Outlet ion concentration | .5 | mol/mm^3 | Assumed geometry/flow input |
 | Leakage (opening) diameter, Do | 2.38 | mm | Handout, Sec. 7 |
-| Initial reservoir volume |  | mm^3 |  |
+| Initial reservoir volume | 1000 | mm^3 | Assumed geometry/flow input |
 | Density | 1.03 | mg/mm^3 (= 1030 kg/m^3) | Handout, 1 M HNO3 at room temperature |
 | Dynamic viscosity | 1.0e-3 | Pa s | Handout |
 | Surface tension | 0.070 | mN/mm (= N/m) | Handout |
-| Pump pressure rise |  | Pa |  |
-| Pump amplitude |  | Pa |  |
-| Pump frequency |  | Hz |  |
-| Pump phase |  | rad |  |
-| Simulation duration |  | s |  |
+| Pump pressure rise | 10000 | Pa | Assumed pump property |
+| Pump amplitude | 10000 | Pa | Assumed pump property |
+| Pump frequency | 3.14 | Hz | Assumed pump property |
+| Pump phase | 0 | rad | Assumed pump property |
+| Simulation duration | 100 | s | Test time |
 | Limit contact angles | 70 (air entry), 120 (leakage) | deg | Handout, Sec. 7 (built into the code) |
 | Hydraulic compliance, Ch | 1e-12 | m^3/Pa | Handout, Sec. 5.1 (built into the code) |
 | Electrode source rate | 0 | mol/s | Passive tracer (handout, Sec. 3) |
